@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>God's Word For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100vh;overflow-x:hidden}
+body{
+  font-family:'Lato',sans-serif;
+  background:#dff0fb;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+canvas#lc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+canvas#pc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+.screen{
+  position:relative;z-index:2;
+  width:100%;min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 20px;
+}
+.screen.hidden{display:none}
+
+/* ===== LOGIN ===== */
+.login-container{width:100%;max-width:380px;text-align:center}
+.dove-icon{
+  font-size:clamp(34px,6vw,48px);
+  margin-bottom:16px;
+  filter:drop-shadow(0 4px 16px rgba(100,170,230,0.45));
+  animation:floatDove 4s ease-in-out infinite;
+}
+@keyframes floatDove{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.login-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(26px,6vw,38px);
+  font-weight:500;
+  color:#1a4a6e;
+  text-shadow:0 2px 18px rgba(100,180,255,0.25);
+  margin-bottom:7px;line-height:1.2;
+}
+.login-tagline{
+  font-size:clamp(12px,3vw,13px);
+  color:rgba(50,100,150,0.6);
+  line-height:1.8;margin-bottom:28px;letter-spacing:0.3px;
+}
+.login-card{
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(150,210,255,0.5);
+  border-radius:20px;
+  padding:clamp(22px,5vw,30px);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 32px rgba(100,170,230,0.12);
+}
+.field-label{
+  display:block;font-size:10px;letter-spacing:2.5px;
+  text-transform:uppercase;color:rgba(60,130,190,0.65);
+  margin-bottom:10px;text-align:left;
+}
+.name-input{
+  width:100%;padding:13px 16px;
+  font-size:16px;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  border:1px solid rgba(120,190,240,0.45);
+  border-radius:10px;
+  background:rgba(255,255,255,0.7);
+  color:#1a4060;outline:none;
+  transition:border 0.2s,background 0.2s,box-shadow 0.2s;
+  -webkit-appearance:none;
+}
+.name-input::placeholder{color:rgba(100,160,210,0.45)}
+.name-input:focus{
+  border-color:rgba(80,160,230,0.7);
+  background:rgba(255,255,255,0.9);
+  box-shadow:0 0 0 3px rgba(100,180,240,0.12);
+}
+.login-btn{
+  margin-top:12px;width:100%;
+  padding:14px;
+  font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+  font-family:'Lato',sans-serif;font-weight:700;
+  border:none;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,#5aacdf,#3d8bbf);
+  color:#fff;
+  box-shadow:0 4px 18px rgba(80,160,220,0.3);
+  transition:transform 0.15s,box-shadow 0.2s,filter 0.2s;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(80,160,220,0.4);filter:brightness(1.07)}
+.login-btn:active{transform:scale(0.97)}
+.login-verse{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(11px,2.5vw,12px);
+  color:rgba(60,120,170,0.45);
+  margin-top:22px;line-height:1.9;
+}
+
+/* ===== MOOD SELECT ===== */
+.greet-text{
+  font-size:clamp(12px,3vw,13px);
+  color:rgba(50,110,160,0.55);
+  letter-spacing:0.5px;margin-bottom:5px;text-align:center;
+}
+.mood-heading{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,5vw,32px);
+  color:#1a4a6e;margin-bottom:5px;text-align:center;
+}
+.mood-sub{
+  font-size:clamp(11px,2.5vw,12px);
+  color:rgba(60,120,170,0.5);
+  margin-bottom:clamp(22px,4vh,32px);
+  text-align:center;letter-spacing:0.5px;
+}
+.mood-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(9px,2vw,13px);
+  width:100%;max-width:480px;
+}
+.mood-btn{
+  border:none;cursor:pointer;
+  border-radius:16px;
+  padding:clamp(15px,3vw,20px) 8px clamp(11px,2.5vw,15px);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:transform 0.22s,box-shadow 0.22s;
+  font-family:'Lato',sans-serif;
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(160,210,245,0.45);
+  box-shadow:0 3px 14px rgba(100,170,220,0.1);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.mood-btn:hover{transform:translateY(-5px);box-shadow:0 12px 28px rgba(80,160,220,0.2)}
+.mood-btn:active{transform:scale(0.95)}
+.m-icon{font-size:clamp(22px,4.5vw,28px)}
+.m-label{
+  font-size:clamp(10px,2.2vw,12px);font-weight:700;
+  letter-spacing:0.5px;color:rgba(30,80,130,0.75);
+}
+
+/* ===== SPIN SCREEN ===== */
+#spinScreen{padding-top:clamp(20px,4vh,36px);justify-content:flex-start}
+.spin-header{
+  width:100%;max-width:540px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:clamp(14px,3vh,22px);
+}
+.back-btn{
+  background:rgba(255,255,255,0.5);
+  border:1px solid rgba(140,200,240,0.4);
+  border-radius:8px;padding:7px 16px;
+  font-size:11px;letter-spacing:0.5px;
+  font-family:'Lato',sans-serif;cursor:pointer;
+  color:rgba(40,100,160,0.75);transition:background 0.2s;
+}
+.back-btn:hover{background:rgba(255,255,255,0.8)}
+.mood-tag{
+  font-size:clamp(12px,3vw,13px);
+  color:rgba(40,100,160,0.55);
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+}
+.spin-stage{
+  width:100%;max-width:540px;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;user-select:none;
+}
+.spin-label{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(60,130,180,0.45);
+  margin-bottom:clamp(12px,2.5vh,18px);text-align:center;
+}
+.ticker-wrap{
+  width:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+.ticker-card{
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(150,210,250,0.5);
+  border-radius:22px;
+  padding:clamp(24px,4vw,40px) clamp(20px,4vw,44px);
+  width:100%;text-align:center;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 6px 28px rgba(100,170,220,0.1);
+  min-height:clamp(170px,24vh,230px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:box-shadow 0.3s,border-color 0.3s;
+}
+.ticker-card.spinning .q-text{animation:flick 0.13s linear infinite}
+@keyframes flick{
+  0%{opacity:1;transform:translateY(0)}
+  49%{opacity:0;transform:translateY(-12px)}
+  50%{opacity:0;transform:translateY(12px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.ticker-card.landing{
+  animation:land 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+  box-shadow:0 8px 40px rgba(80,160,230,0.2);
+  border-color:rgba(100,180,240,0.55);
+}
+@keyframes land{
+  0%{transform:scale(0.93);opacity:0.5}
+  60%{transform:scale(1.04)}
+  100%{transform:scale(1);opacity:1}
+}
+.q-marks{
+  font-size:clamp(32px,6vw,44px);line-height:0.4;
+  opacity:0.14;margin-bottom:12px;
+  font-family:'Cormorant Garamond',serif;
+  color:#2a6090;
+}
+.q-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(16px,3.5vw,20px);
+  font-style:italic;line-height:1.85;
+  color:rgba(20,65,110,0.88);
+  margin-bottom:clamp(10px,2vh,16px);
+  min-height:60px;
+  display:flex;align-items:center;justify-content:center;
+}
+.q-ref{
+  font-size:clamp(9px,2vw,11px);font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(60,140,200,0.5);
+  opacity:0;transition:opacity 0.6s 0.3s;
+}
+.ticker-card.paused .q-ref{opacity:1}
+
+.speed-row{
+  display:flex;align-items:center;gap:10px;
+  margin-top:clamp(10px,2vh,16px);
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(60,130,180,0.4);
+}
+.sdot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(100,170,220,0.2);
+  transition:all 0.2s;display:inline-block;
+}
+.sdot.on{background:rgba(60,140,210,0.6);transform:scale(1.3)}
+
+.tap-hint{
+  margin-top:clamp(10px,2vh,14px);
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  text-align:center;
+}
+.tap-hint span{
+  color:rgba(60,130,180,0.45);
+  animation:breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:0.4}50%{opacity:0.85}}
+
+.spin-again-btn{
+  margin-top:clamp(12px,2.5vh,18px);
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(120,190,240,0.4);
+  border-radius:8px;padding:9px 24px;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  font-family:'Lato',sans-serif;
+  cursor:pointer;color:rgba(40,110,170,0.7);
+  transition:background 0.2s;display:none;
+}
+.spin-again-btn.show{display:inline-block}
+.spin-again-btn:hover{background:rgba(255,255,255,0.85)}
+
+.saved-section{
+  width:100%;max-width:540px;
+  margin-top:clamp(14px,3vh,22px);
+  display:none;padding-bottom:30px;
+}
+.saved-section.show{display:block}
+.saved-label{
+  font-size:9px;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(60,130,180,0.4);margin-bottom:10px;
+}
+.saved-pills{display:flex;flex-wrap:wrap;gap:8px}
+.saved-pill{
+  background:rgba(255,255,255,0.5);
+  border:1px solid rgba(130,200,245,0.35);
+  border-radius:100px;padding:5px 14px;
+  font-size:11px;font-family:'Cormorant Garamond',serif;font-style:italic;
+  color:rgba(40,100,160,0.6);cursor:pointer;
+  max-width:min(240px,80vw);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  transition:background 0.2s;
+}
+.saved-pill:hover{background:rgba(255,255,255,0.85)}
+
+@media(max-width:400px){
+  .mood-grid{gap:8px}
+  .mood-btn{border-radius:12px;padding:13px 6px 10px}
+  .login-card{padding:18px 16px}
+  .ticker-card{border-radius:16px;padding:20px 18px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="lc"></canvas>
+<canvas id="pc"></canvas>
+
+<!-- LOGIN -->
+<div class="screen" id="loginScreen">
+  <div class="login-container">
+    <div class="dove-icon">🕊️</div>
+    <h1 class="login-title">God's Word For You</h1>
+    <p class="login-tagline">A scripture for every season of your heart.<br>He knew you'd be here today.</p>
+    <div class="login-card">
+      <label class="field-label" for="nameInput">Your Name</label>
+      <input class="name-input" id="nameInput" type="text"
+        placeholder="Enter your name, beloved…"
+        maxlength="30" autocomplete="off" autocorrect="off"
+        autocapitalize="words" spellcheck="false"/>
+      <button class="login-btn" id="loginBtn">Enter His Presence →</button>
+    </div>
+    <p class="login-verse">"Your word is a lamp to my feet<br>and a light to my path." — Psalm 119:105</p>
+  </div>
+</div>
+
+<!-- MOOD SELECT -->
+<div class="screen hidden" id="moodScreen">
+  <p class="greet-text" id="greetTxt">Welcome</p>
+  <h2 class="mood-heading">How is your heart today?</h2>
+  <p class="mood-sub">Choose your mood · Let the Word find you</p>
+  <div class="mood-grid">
+    <button class="mood-btn" data-mood="happy">
+      <span class="m-icon">☀️</span><span class="m-label">Happy</span>
+    </button>
+    <button class="mood-btn" data-mood="thankful">
+      <span class="m-icon">🙏</span><span class="m-label">Thankful</span>
+    </button>
+    <button class="mood-btn" data-mood="anxious">
+      <span class="m-icon">💙</span><span class="m-label">Anxious</span>
+    </button>
+    <button class="mood-btn" data-mood="lonely">
+      <span class="m-icon">🕊️</span><span class="m-label">Lonely</span>
+    </button>
+    <button class="mood-btn" data-mood="angry">
+      <span class="m-icon">🔥</span><span class="m-label">Angry</span>
+    </button>
+    <button class="mood-btn" data-mood="sad">
+      <span class="m-icon">🌧️</span><span class="m-label">Sad</span>
+    </button>
+  </div>
+</div>
+
+<!-- SPIN -->
+<div class="screen hidden" id="spinScreen">
+  <div class="spin-header">
+    <button class="back-btn" id="backBtn">← Moods</button>
+    <span class="mood-tag" id="moodTag"></span>
+  </div>
+  <div class="spin-stage" id="spinStage">
+    <p class="spin-label" id="spinLabel">Spinning through His Word…</p>
+    <div class="ticker-wrap">
+      <div class="ticker-card spinning" id="tickerCard">
+        <div class="q-marks">"</div>
+        <p class="q-text" id="qText">Loading…</p>
+        <p class="q-ref" id="qRef"></p>
+      </div>
+    </div>
+    <div class="speed-row">
+      <span>Speed</span>
+      <div id="speedDots">
+        <span class="sdot on"></span><span class="sdot on"></span><span class="sdot on"></span><span class="sdot"></span><span class="sdot"></span>
+      </div>
+    </div>
+    <div class="tap-hint"><span id="tapHint">✦ tap anywhere to stop &amp; claim your verse ✦</span></div>
+    <button class="spin-again-btn" id="spinAgainBtn">Spin again ↺</button>
+  </div>
+  <div class="saved-section" id="savedSection">
+    <p class="saved-label">Verses I've claimed today</p>
+    <div class="saved-pills" id="savedPills"></div>
+  </div>
+</div>
+
+<script>
+const MOODS={
+  happy:{label:"Happy · ☀️",pc:"rgba(255,200,60,0.6)",quotes:[
+    {t:"This is the day the Lord has made; let us rejoice and be glad in it.",r:"Psalm 118:24"},
+    {t:"Rejoice in the Lord always. I will say it again: Rejoice!",r:"Philippians 4:4"},
+    {t:"The Lord your God is with you, the Mighty Warrior who saves. He will rejoice over you with singing.",r:"Zephaniah 3:17"},
+    {t:"A cheerful heart is good medicine, but a crushed spirit dries up the bones.",r:"Proverbs 17:22"},
+    {t:"I praise you because I am fearfully and wonderfully made; your works are wonderful.",r:"Psalm 139:14"},
+    {t:"Now may the God of hope fill you with all joy and peace in believing.",r:"Romans 15:13"},
+    {t:"Delight yourself in the Lord, and he will give you the desires of your heart.",r:"Psalm 37:4"},
+    {t:"The Lord has done great things for us, and we are filled with joy.",r:"Psalm 126:3"},
+    {t:"Shout for joy to the Lord, all the earth. Worship the Lord with gladness.",r:"Psalm 100:1–2"},
+    {t:"You have filled my heart with greater joy than when grain and new wine abound.",r:"Psalm 4:7"},
+    {t:"Satisfy us in the morning with your unfailing love, that we may sing for joy all our days.",r:"Psalm 90:14"},
+    {t:"The joy of the Lord is your strength.",r:"Nehemiah 8:10"},
+    {t:"Those who sow with tears will reap with songs of joy.",r:"Psalm 126:5"},
+  ]},
+  thankful:{label:"Thankful · 🙏",pc:"rgba(80,200,130,0.6)",quotes:[
+    {t:"Give thanks in all circumstances; for this is God's will for you in Christ Jesus.",r:"1 Thessalonians 5:18"},
+    {t:"Enter his gates with thanksgiving and his courts with praise; give thanks to him.",r:"Psalm 100:4"},
+    {t:"Give thanks to the Lord, for he is good; his love endures forever.",r:"Psalm 107:1"},
+    {t:"Every good and perfect gift is from above, coming down from the Father of heavenly lights.",r:"James 1:17"},
+    {t:"Let the peace of Christ rule in your hearts, and be thankful.",r:"Colossians 3:15"},
+    {t:"In every situation, with thanksgiving, present your requests to God.",r:"Philippians 4:6"},
+    {t:"Oh give thanks to the Lord, for he is good, for his steadfast love endures forever!",r:"Psalm 118:1"},
+    {t:"I will give thanks to you, Lord, with all my heart; I will tell of all your wonderful deeds.",r:"Psalm 9:1"},
+    {t:"It is good to give thanks to the Lord, to sing praises to your name, O Most High.",r:"Psalm 92:1"},
+    {t:"Let them give thanks to the Lord for his unfailing love and his wonderful deeds.",r:"Psalm 107:8"},
+    {t:"Give thanks to the Lord, for he is good; his love endures forever.",r:"1 Chronicles 16:34"},
+    {t:"Through Jesus, let us continually offer to God a sacrifice of praise.",r:"Hebrews 13:15"},
+  ]},
+  anxious:{label:"Anxious · 💙",pc:"rgba(80,150,240,0.6)",quotes:[
+    {t:"Do not be anxious about anything, but in every situation, with thanksgiving, present your requests to God. And the peace of God will guard your hearts.",r:"Philippians 4:6–7"},
+    {t:"Cast all your anxiety on him because he cares for you.",r:"1 Peter 5:7"},
+    {t:"You keep him in perfect peace whose mind is stayed on you, because he trusts in you.",r:"Isaiah 26:3"},
+    {t:"Therefore do not worry about tomorrow, for tomorrow will worry about itself.",r:"Matthew 6:34"},
+    {t:"Peace I leave with you; my peace I give you. Do not let your hearts be troubled and do not be afraid.",r:"John 14:27"},
+    {t:"When anxiety was great within me, your consolation brought me joy.",r:"Psalm 94:19"},
+    {t:"The Lord is my shepherd, I lack nothing. He leads me beside quiet waters, he refreshes my soul.",r:"Psalm 23:1–3"},
+    {t:"God is our refuge and strength, an ever-present help in trouble.",r:"Psalm 46:1"},
+    {t:"Be strong and courageous. Do not be afraid; the Lord your God will be with you.",r:"Joshua 1:9"},
+    {t:"Even to your old age and gray hairs I am he who will sustain you.",r:"Isaiah 46:4"},
+    {t:"The Lord himself goes before you; he will never leave you nor forsake you.",r:"Deuteronomy 31:8"},
+    {t:"Come to me, all you who are weary and burdened, and I will give you rest.",r:"Matthew 11:28"},
+  ]},
+  lonely:{label:"Lonely · 🕊️",pc:"rgba(170,120,230,0.6)",quotes:[
+    {t:"Be strong and courageous. Do not be afraid, for the Lord your God goes with you; he will never leave you nor forsake you.",r:"Deuteronomy 31:6"},
+    {t:"Fear not, for I am with you; be not dismayed, for I am your God; I will strengthen you, I will help you.",r:"Isaiah 41:10"},
+    {t:"Even though I walk through the darkest valley, I will fear no evil, for you are with me.",r:"Psalm 23:4"},
+    {t:"And surely I am with you always, to the very end of the age.",r:"Matthew 28:20"},
+    {t:"The Lord is close to the brokenhearted and saves those who are crushed in spirit.",r:"Psalm 34:18"},
+    {t:"Come to me, all you who are weary and burdened, and I will give you rest.",r:"Matthew 11:28"},
+    {t:"When my father and my mother forsake me, then the Lord will take care of me.",r:"Psalm 27:10"},
+    {t:"When you pass through the waters, I will be with you; they shall not overwhelm you.",r:"Isaiah 43:2"},
+    {t:"I will not leave you as orphans; I will come to you.",r:"John 14:18"},
+    {t:"The eternal God is your refuge, and underneath are the everlasting arms.",r:"Deuteronomy 33:27"},
+    {t:"The Lord is near to all who call on him, to all who call on him in truth.",r:"Psalm 145:18"},
+    {t:"He heals the brokenhearted and binds up their wounds.",r:"Psalm 147:3"},
+  ]},
+  angry:{label:"Angry · 🔥",pc:"rgba(240,120,80,0.6)",quotes:[
+    {t:"In your anger do not sin: Do not let the sun go down while you are still angry.",r:"Ephesians 4:26"},
+    {t:"Let every person be quick to hear, slow to speak, slow to anger; for the anger of man does not produce the righteousness of God.",r:"James 1:19–20"},
+    {t:"Let all bitterness and wrath and anger be put away from you. Be kind to one another, tenderhearted, forgiving one another.",r:"Ephesians 4:31–32"},
+    {t:"A gentle answer turns away wrath, but a harsh word stirs up anger.",r:"Proverbs 15:1"},
+    {t:"Do not repay anyone evil for evil. Be careful to do what is right in the eyes of everyone.",r:"Romans 12:17"},
+    {t:"Beloved, never avenge yourselves, but leave it to the wrath of God.",r:"Romans 12:19"},
+    {t:"Whoever is slow to anger has great understanding, but a hasty temper exalts folly.",r:"Proverbs 14:29"},
+    {t:"Refrain from anger, and forsake wrath! Fret not yourself; it tends only to evil.",r:"Psalm 37:8"},
+    {t:"Do not be overcome by evil, but overcome evil with good.",r:"Romans 12:21"},
+    {t:"A hot-tempered person stirs up conflict, but the one who is patient calms a quarrel.",r:"Proverbs 15:18"},
+    {t:"Starting a quarrel is like breaching a dam; drop the matter before a dispute breaks out.",r:"Proverbs 17:14"},
+    {t:"The Lord is slow to anger and abounding in steadfast love.",r:"Numbers 14:18"},
+  ]},
+  sad:{label:"Sad · 🌧️",pc:"rgba(100,160,210,0.6)",quotes:[
+    {t:"The Lord is close to the brokenhearted and saves those who are crushed in spirit.",r:"Psalm 34:18"},
+    {t:"He heals the brokenhearted and binds up their wounds.",r:"Psalm 147:3"},
+    {t:"Weeping may stay for the night, but rejoicing comes in the morning.",r:"Psalm 30:5"},
+    {t:"Take heart! I have overcome the world.",r:"John 16:33"},
+    {t:"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.",r:"Jeremiah 29:11"},
+    {t:"He gives strength to the weary and increases the power of the weak.",r:"Isaiah 40:29"},
+    {t:"Come to me, all you who are weary and burdened, and I will give you rest.",r:"Matthew 11:28"},
+    {t:"Why, my soul, are you downcast? Put your hope in God, for I will yet praise him.",r:"Psalm 42:11"},
+    {t:"Cast your burden on the Lord, and he will sustain you; he will never permit the righteous to be moved.",r:"Psalm 55:22"},
+    {t:"The Lord is my rock, my fortress and my deliverer; my God is my rock, in whom I take refuge.",r:"Psalm 18:2"},
+    {t:"Even in darkness light dawns for the upright, for those who are gracious and compassionate.",r:"Psalm 112:4"},
+    {t:"He will wipe every tear from their eyes. There will be no more death or mourning or crying or pain.",r:"Revelation 21:4"},
+  ]}
+};
+
+let userName='',currentMood=null,paused=false,spinIdx=0,spinInterval=null;
+let savedVerses=[],particles=[],animId=null;
+let mouseX=0,mouseY=0;
+
+const lc=document.getElementById('lc');
+const lctx=lc.getContext('2d');
+const pc=document.getElementById('pc');
+const pctx=pc.getContext('2d');
+
+function resize(){
+  lc.width=pc.width=window.innerWidth;
+  lc.height=pc.height=window.innerHeight;
+}
+
+/* ---- SOFT LIGHT RAYS (sky themed) ---- */
+let rays=[];
+function initRays(){
+  rays=[];
+  const w=lc.width,h=lc.height;
+  for(let i=0;i<8;i++){
+    const bx=w*0.05+Math.random()*w*0.9;
+    rays.push({
+      baseX:bx,phase:Math.random()*Math.PI*2,
+      speed:(Math.random()-0.5)*0.003,
+      width:20+Math.random()*50,
+      opacity:0.04+Math.random()*0.06,
+      len:h*0.6+Math.random()*h*0.45,
+    });
+  }
+}
+function drawRays(){
+  lctx.clearRect(0,0,lc.width,lc.height);
+  const w=lc.width,h=lc.height;
+  /* soft sky gradient base */
+  const bg=lctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'rgba(200,235,255,0.55)');
+  bg.addColorStop(0.5,'rgba(220,242,255,0.25)');
+  bg.addColorStop(1,'rgba(230,245,255,0.1)');
+  lctx.fillStyle=bg;lctx.fillRect(0,0,w,h);
+  /* top radial glow */
+  const rg=lctx.createRadialGradient(w/2,-40,0,w/2,-40,h*0.7);
+  rg.addColorStop(0,'rgba(180,225,255,0.3)');
+  rg.addColorStop(0.5,'rgba(160,215,255,0.1)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  lctx.fillStyle=rg;lctx.fillRect(0,0,w,h);
+  /* cursor glow */
+  const mg=lctx.createRadialGradient(mouseX,mouseY,0,mouseX,mouseY,200);
+  mg.addColorStop(0,'rgba(160,220,255,0.12)');
+  mg.addColorStop(1,'rgba(0,0,0,0)');
+  lctx.fillStyle=mg;lctx.fillRect(0,0,w,h);
+  /* rays */
+  rays.forEach(b=>{
+    b.phase+=b.speed;
+    const wobble=Math.sin(b.phase)*26;
+    const bx=b.baseX+wobble+(mouseX-w/2)*0.035;
+    const op=b.opacity*(0.6+0.4*Math.sin(b.phase*1.4+1));
+    const tilt=(mouseX-w/2)*0.00018;
+    const dx=Math.sin(tilt)*b.len;
+    const dy=b.len;
+    const hw=b.width/2;
+    const spread=hw*1.7+Math.abs(mouseX-w/2)*0.025;
+    const gr=lctx.createLinearGradient(bx,0,bx+dx,dy);
+    gr.addColorStop(0,`rgba(200,235,255,${op*1.5})`);
+    gr.addColorStop(0.3,`rgba(170,220,255,${op})`);
+    gr.addColorStop(0.7,`rgba(140,205,250,${op*0.3})`);
+    gr.addColorStop(1,'rgba(120,195,245,0)');
+    lctx.fillStyle=gr;
+    lctx.beginPath();
+    lctx.moveTo(bx-hw,0);lctx.lineTo(bx+hw,0);
+    lctx.lineTo(bx+dx+spread,dy);lctx.lineTo(bx+dx-spread,dy);
+    lctx.closePath();lctx.fill();
+  });
+}
+
+/* ---- PARTICLES ---- */
+class P{
+  constructor(col){this.c=col;this.reset()}
+  reset(){
+    this.x=Math.random()*pc.width;
+    this.y=Math.random()*pc.height;
+    this.r=Math.random()*3.2+0.7;
+    this.vx=(Math.random()-0.5)*0.45;
+    this.vy=(Math.random()-0.5)*0.45;
+    this.a=Math.random()*0.3+0.06;
+    this.ph=Math.random()*Math.PI*2;
+  }
+  update(){
+    const dx=mouseX-this.x,dy=mouseY-this.y;
+    const d=Math.sqrt(dx*dx+dy*dy);
+    if(d<160){const f=(160-d)/160*0.35;this.x-=dx*f*0.05;this.y-=dy*f*0.05}
+    this.x+=this.vx;this.y+=this.vy;this.ph+=0.016;
+    if(this.x<0||this.x>pc.width)this.vx*=-1;
+    if(this.y<0||this.y>pc.height)this.vy*=-1;
+  }
+  draw(){
+    pctx.globalAlpha=this.a*(0.75+0.25*Math.sin(this.ph));
+    pctx.fillStyle=this.c;
+    pctx.beginPath();pctx.arc(this.x,this.y,this.r,0,Math.PI*2);pctx.fill();
+  }
+}
+function spawnP(col,n){
+  particles=[];
+  for(let i=0;i<(n||65);i++)particles.push(new P(col));
+}
+
+/* ---- CLOUDS ---- */
+let clouds=[];
+function initClouds(){
+  clouds=[];
+  const w=pc.width, h=pc.height;
+  const configs=[
+    {x:w*0.08, y:h*0.08, sc:1.15, spd:0.28, alpha:0.82},
+    {x:w*0.38, y:h*0.05, sc:0.85, spd:0.18, alpha:0.72},
+    {x:w*0.65, y:h*0.12, sc:1.3,  spd:0.22, alpha:0.78},
+    {x:w*0.85, y:h*0.07, sc:0.75, spd:0.32, alpha:0.68},
+    {x:w*0.22, y:h*0.20, sc:0.95, spd:0.15, alpha:0.60},
+    {x:w*0.55, y:h*0.22, sc:1.1,  spd:0.20, alpha:0.65},
+    {x:w*0.78, y:h*0.25, sc:0.80, spd:0.25, alpha:0.58},
+    {x:-120,   y:h*0.14, sc:1.0,  spd:0.35, alpha:0.70},
+  ];
+  configs.forEach(c=>{
+    clouds.push({
+      x: c.x, y: c.y,
+      baseY: c.y,
+      sc: c.sc,
+      spd: c.spd,
+      alpha: c.alpha,
+      bobPhase: Math.random()*Math.PI*2,
+      bobAmp: 4+Math.random()*5,
+      bobSpd: 0.003+Math.random()*0.004,
+      /* puffs: array of {dx,dy,rx,ry} relative offsets */
+      puffs: makePuffs(),
+    });
+  });
+}
+
+function makePuffs(){
+  /* a natural-looking cloud silhouette */
+  return [
+    {dx:0,   dy:0,  rx:52, ry:32},
+    {dx:-42, dy:8,  rx:36, ry:24},
+    {dx:44,  dy:6,  rx:40, ry:26},
+    {dx:-20, dy:-18,rx:30, ry:20},
+    {dx:20,  dy:-20,rx:34, ry:22},
+    {dx:0,   dy:-24,rx:28, ry:18},
+  ];
+}
+
+function drawCloud(ctx, x, y, sc, alpha){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sc, sc);
+  ctx.globalAlpha = alpha;
+
+  const puffs = [
+    {dx:0,   dy:0,  rx:52, ry:32},
+    {dx:-42, dy:8,  rx:36, ry:24},
+    {dx:44,  dy:6,  rx:40, ry:26},
+    {dx:-20, dy:-18,rx:30, ry:20},
+    {dx:20,  dy:-20,rx:34, ry:22},
+    {dx:0,   dy:-24,rx:28, ry:18},
+  ];
+
+  /* shadow / depth layer */
+  puffs.forEach(p=>{
+    ctx.beginPath();
+    ctx.ellipse(p.dx+2, p.dy+5, p.rx, p.ry, 0, 0, Math.PI*2);
+    ctx.fillStyle='rgba(180,215,240,0.18)';
+    ctx.fill();
+  });
+
+  /* main white body */
+  puffs.forEach(p=>{
+    const grad=ctx.createRadialGradient(p.dx-p.rx*0.25, p.dy-p.ry*0.3, 0, p.dx, p.dy, Math.max(p.rx,p.ry));
+    grad.addColorStop(0,'rgba(255,255,255,0.98)');
+    grad.addColorStop(0.55,'rgba(240,250,255,0.92)');
+    grad.addColorStop(1,'rgba(210,235,255,0.6)');
+    ctx.beginPath();
+    ctx.ellipse(p.dx, p.dy, p.rx, p.ry, 0, 0, Math.PI*2);
+    ctx.fillStyle=grad;
+    ctx.fill();
+  });
+
+  /* soft inner highlight */
+  ctx.beginPath();
+  ctx.ellipse(-8, -18, 30, 14, -0.3, 0, Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function updateClouds(){
+  const w=pc.width;
+  clouds.forEach(c=>{
+    /* drift right slowly */
+    c.x += c.spd;
+    /* wrap around */
+    if(c.x > w + 160) c.x = -160;
+    /* gentle bobbing */
+    c.bobPhase += c.bobSpd;
+    c.y = c.baseY + Math.sin(c.bobPhase)*c.bobAmp;
+    /* cursor repulsion */
+    const dx = mouseX - c.x;
+    const dy = mouseY - c.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const repelR = 140 * c.sc;
+    if(dist < repelR && dist > 0){
+      const force = (repelR - dist) / repelR;
+      c.x -= (dx/dist) * force * 2.2;
+      c.y -= (dy/dist) * force * 1.4;
+    }
+    /* drift base back toward original lane gently */
+    c.baseY += (c.y - c.baseY)*0.001;
+  });
+}
+
+function animLoop(){
+  pctx.clearRect(0,0,pc.width,pc.height);
+
+  /* draw clouds first (behind particles) */
+  updateClouds();
+  clouds.forEach(c=> drawCloud(pctx, c.x, c.y, c.sc, c.alpha));
+
+  /* particles on top */
+  particles.forEach(p=>{p.update();p.draw()});
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){
+        pctx.globalAlpha=(1-d/90)*0.08;
+        pctx.strokeStyle=particles[i].c;
+        pctx.lineWidth=0.4;
+        pctx.beginPath();pctx.moveTo(particles[i].x,particles[i].y);
+        pctx.lineTo(particles[j].x,particles[j].y);pctx.stroke();
+      }
+    }
+  }
+  pctx.globalAlpha=1;
+  drawRays();
+  animId=requestAnimationFrame(animLoop);
+}
+
+function setMouse(x,y){mouseX=x;mouseY=y}
+document.addEventListener('mousemove',e=>setMouse(e.clientX,e.clientY));
+document.addEventListener('touchmove',e=>{if(e.touches.length)setMouse(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.touches.length)setMouse(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+
+function showScreen(id){
+  ['loginScreen','moodScreen','spinScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+function doLogin(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n)return;
+  userName=n;
+  document.getElementById('greetTxt').textContent='Welcome, '+n+' 🙏';
+  spawnP('rgba(100,180,240,0.55)',65);
+  showScreen('moodScreen');
+}
+
+document.querySelectorAll('.mood-btn').forEach(b=>{
+  b.addEventListener('click',()=>openMood(b.dataset.mood));
+});
+function openMood(mk){
+  currentMood=mk;
+  document.getElementById('moodTag').textContent=MOODS[mk].label;
+  spawnP(MOODS[mk].pc,65);
+  showScreen('spinScreen');
+  document.getElementById('savedSection').classList.remove('show');
+  document.getElementById('savedPills').innerHTML='';
+  document.getElementById('spinAgainBtn').classList.remove('show');
+  savedVerses=[];
+  startSpin();
+}
+
+function startSpin(){
+  paused=false;spinIdx=0;
+  document.getElementById('tickerCard').className='ticker-card spinning';
+  document.getElementById('tapHint').textContent='✦ tap anywhere to stop & claim your verse ✦';
+  document.getElementById('spinLabel').textContent='Spinning through His Word…';
+  document.getElementById('qRef').style.opacity='0';
+  document.getElementById('spinAgainBtn').classList.remove('show');
+  const q=MOODS[currentMood].quotes;let di=0;
+  clearInterval(spinInterval);
+  spinInterval=setInterval(()=>{di=(di+1)%q.length;document.getElementById('qText').textContent=q[di].t;spinIdx=di},120);
+  setDots(3);
+}
+function setDots(n){document.querySelectorAll('.sdot').forEach((d,i)=>d.classList.toggle('on',i<n))}
+
+document.getElementById('spinStage').addEventListener('click',handleTap);
+document.getElementById('spinAgainBtn').addEventListener('click',e=>{e.stopPropagation();if(paused)handleTap()});
+
+function handleTap(){
+  if(!paused){
+    paused=true;clearInterval(spinInterval);
+    const q=MOODS[currentMood].quotes[spinIdx];
+    document.getElementById('tickerCard').className='ticker-card paused landing';
+    document.getElementById('qText').textContent=q.t;
+    document.getElementById('qRef').textContent='— '+q.r;
+    document.getElementById('qRef').style.opacity='1';
+    document.getElementById('tapHint').textContent='✦ tap again to keep spinning ✦';
+    document.getElementById('spinLabel').textContent='This verse is for you, '+userName+' ✦';
+    document.getElementById('spinAgainBtn').classList.add('show');
+    setDots(0);saveVerse(q);
+  } else {
+    paused=false;
+    document.getElementById('tickerCard').className='ticker-card spinning';
+    document.getElementById('qRef').style.opacity='0';
+    document.getElementById('tapHint').textContent='✦ tap anywhere to stop & claim your verse ✦';
+    document.getElementById('spinLabel').textContent='Spinning through His Word…';
+    document.getElementById('spinAgainBtn').classList.remove('show');
+    const q=MOODS[currentMood].quotes;let di=spinIdx;
+    clearInterval(spinInterval);
+    spinInterval=setInterval(()=>{di=(di+1)%q.length;document.getElementById('qText').textContent=q[di].t;spinIdx=di},120);
+    setDots(3);
+  }
+}
+
+function saveVerse(q){
+  if(!savedVerses.find(v=>v.r===q.r)){
+    savedVerses.push(q);
+    document.getElementById('savedSection').classList.add('show');
+    const pill=document.createElement('span');
+    pill.className='saved-pill';pill.title=q.t;
+    pill.textContent=q.r+' — '+q.t.substring(0,34)+'…';
+    pill.addEventListener('click',()=>{
+      clearInterval(spinInterval);paused=true;
+      document.getElementById('tickerCard').className='ticker-card paused landing';
+      document.getElementById('qText').textContent=q.t;
+      document.getElementById('qRef').textContent='— '+q.r;
+      document.getElementById('qRef').style.opacity='1';
+      document.getElementById('spinLabel').textContent='Revisiting your saved verse ✦';
+    });
+    document.getElementById('savedPills').appendChild(pill);
+  }
+}
+
+document.getElementById('backBtn').addEventListener('click',()=>{
+  clearInterval(spinInterval);paused=false;savedVerses=[];
+  spawnP('rgba(100,180,240,0.55)',65);
+  showScreen('moodScreen');
+});
+
+mouseX=window.innerWidth/2;mouseY=window.innerHeight/2;
+resize();initRays();initClouds();spawnP('rgba(120,190,240,0.5)',80);animLoop();
+window.addEventListener('resize',()=>{resize();initRays();initClouds()});
+</script>
+</body>
+</html>
